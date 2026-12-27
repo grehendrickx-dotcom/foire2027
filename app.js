@@ -6,7 +6,7 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc, deleteDoc, onSn
 import { firebaseConfig } from './config.js';
 import { EQUIPES } from './equipes.js';
 
-const MONTANTS = [60000, 30000, 10000];
+const MONTANTS = [50000, 30000, 20000];
 const application = initializeApp(firebaseConfig);
 const auth = getAuth(application);
 const base = getFirestore(application);
@@ -17,7 +17,7 @@ const ECRAN = location.hash === '#direct';
 let ouvert = false;
 
 const $ = id => document.getElementById(id);
-const argent = n => n.toLocaleString('fr-BE') + ' Ⓗ';
+const argent = n => n.toLocaleString('fr-BE') + ' pépites';
 const places = [null, null, null]; // 1er, 2e, 3e choix
 const donnees = { stands: EQUIPES, montants: MONTANTS };
 let vu = null;
@@ -210,13 +210,13 @@ body.vote { background: linear-gradient(#111a42, #1d2b63 260px, #f4f2fb 560px) n
 
 const ACCUEIL = `<section class="accueil">
   <h2>Bienvenue, business angel ! 🚀</h2>
-  <p>Des équipes d'étudiants vous présentent leur projet. Allez à la rencontre des équipes, posez vos questions, puis investissez <b>100 000 HELMoney</b> (Ⓗ, une monnaie fictive) dans les 3 projets qui vous ont le plus convaincu. Les projets les mieux financés seront récompensés.</p>
+  <p>Des équipes d'étudiants vous présentent leur projet. Allez à la rencontre des équipes, posez vos questions, puis investissez <b>100 000 pépites</b> (notre monnaie fictive) dans les 3 projets qui vous ont le plus convaincu. Les projets les mieux financés seront récompensés.</p>
   <ol class="etapes">
     <li>Découvrez les projets et repérez le numéro d’équipe sur le plan.</li>
     <li>Touchez « Investir » sur vos 3 favoris, en commençant par votre préféré.</li>
     <li>Confirmez avec votre compte Google. Un seul vote, définitif !</li>
   </ol>
-  <div class="billets"><div>60 000 Ⓗ<small>1er choix</small></div><div>30 000 Ⓗ<small>2e choix</small></div><div>10 000 Ⓗ<small>3e choix</small></div></div>
+  <div class="billets"><div>50 000<small>pépites · 1er choix</small></div><div>30 000<small>pépites · 2e choix</small></div><div>20 000<small>pépites · 3e choix</small></div></div>
 </section>`;
 
 function preparerVote() {
@@ -234,7 +234,7 @@ function preparerVote() {
   onSnapshot(etat, d => {
     ouvert = d.data()?.ouvert === true;
     if ($('valider')) pied.hidden = !ouvert;
-    $('sous').textContent = ouvert ? 'Investissez vos 100 000 HELMoney (Ⓗ)' : 'Le vote est actuellement fermé.';
+    $('sous').textContent = ouvert ? '💎 Investissez vos 100 000 pépites' : 'Le vote est actuellement fermé.';
   });
 }
 
@@ -318,7 +318,7 @@ function construire() {
   const scene = el('div');
   scene.id = 'scene';
   scene.innerHTML = '<div class="stats"><div class="stat"><b id="angels">0</b><span>business angels</span></div>' +
-    '<div class="stat"><b id="total">0 Ⓗ</b><span>HELMoney investis</span></div></div>' +
+    '<div class="stat"><b id="total">0</b><span>pépites investies</span></div></div>' +
     '<div class="arene" id="arene"></div>' +
     '<div class="bas"><div class="ruban"><div id="ruban"></div></div>' +
     '<div class="qr">Scannez<br>et investissez !<div class="qr-code" id="qr"></div></div></div>';
@@ -335,7 +335,7 @@ function dessiner(c) {
   if (nouvelle) construire();
   const rangs = c.rangs.filter(r => stand(r.id));
   compter($('angels'), c.votants, n => n.toLocaleString('fr-BE'));
-  compter($('total'), rangs.reduce((a, r) => a + r.total, 0), argent);
+  compter($('total'), rangs.reduce((a, r) => a + r.total, 0), n => n.toLocaleString('fr-BE'));
 
   [1, 0, 2].forEach(i => { // ordre à l'écran : 2e, 1er, 3e
     const r = rangs[i] && rangs[i].total ? rangs[i] : null;
