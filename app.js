@@ -74,7 +74,7 @@ function afficher() {
   });
   $('stands').replaceChildren(...donnees.stands.map(s => {
     const rang = places.indexOf(s.id);
-    const carte = el('div', 'stand' + (rang >= 0 ? ' choisi' : ''));
+    const carte = el('div', 'stand' + (rang >= 0 ? ' choisi r' + (rang + 1) : ''));
     carte.id = 's' + s.id;
     const info = el('div', 'info');
     const b = bouton('btn', rang >= 0 ? '✓ ' + argent(donnees.montants[rang]) + ' · retirer' : 'Investir', () => {
@@ -89,6 +89,7 @@ function afficher() {
   $('places').replaceChildren(...places.map((id, i) =>
     bouton('', argent(donnees.montants[i]) + ' : ' + (id ? stand(id).nom + ' ✕' : (i + 1) + (i ? 'e' : 'er') + ' choix'),
       () => { places[i] = null; afficher(); })));
+  [...$('places').children].forEach((b, i) => b.classList.toggle('pris', !!places[i]));
   $('valider').disabled = places.includes(null);
 }
 
@@ -97,7 +98,9 @@ const message = texte => $('message').textContent = texte;
 
 function merci(titre, texte) {
   document.querySelector('footer')?.remove();
-  $('contenu').replaceChildren(el('h2', '', titre), el('p', '', texte));
+  const carte = el('div', 'merci');
+  carte.append(el('div', 'grand', '🤝'), el('h2', '', titre), el('p', '', texte));
+  $('contenu').replaceChildren(carte);
   scrollTo(0, 0);
 }
 
@@ -111,7 +114,8 @@ async function valider() {
       merci('Vous avez déjà investi', 'Ce compte Google a déjà voté.');
     } else {
       await setDoc(bulletin, { choix: places, date: serverTimestamp() });
-      merci('Merci, business angel ! 🎉', 'Votre investissement est enregistré.');
+      merci('Merci, business angel ! 🎉', 'Vous avez investi dans ' + places.map(id => stand(id).nom).join(', ') + '.');
+      confettis();
     }
     await signOut(auth);
   } catch (e) {
@@ -123,8 +127,68 @@ async function valider() {
   }
 }
 
+const STYLE_VOTE = `
+body.vote { background: linear-gradient(#111a42, #1d2b63 260px, #f4f2fb 560px) no-repeat #f4f2fb; }
+.vote header { background: none; border: 0; padding: 26px 16px 8px; }
+.vote header h1 { font-size: 1.55rem; line-height: 1.2; }
+.vote #sous { display: inline-block; margin-top: 8px; padding: 6px 14px; border-radius: 99px; background: #ffd166; color: #111a42; font-weight: 800; font-size: .85rem; }
+.vote main { padding-bottom: 260px; }
+.accueil { background: #fff; border-radius: 20px; padding: 20px 18px; box-shadow: 0 10px 30px rgba(10,16,50,.25); }
+.accueil h2 { margin: 0 0 8px; font-size: 1.25rem; }
+.accueil p { margin: 0 0 14px; line-height: 1.5; color: #46507a; }
+.etapes { list-style: none; padding: 0; margin: 0 0 14px; counter-reset: e; }
+.etapes li { counter-increment: e; display: flex; gap: 10px; align-items: center; margin: 8px 0; line-height: 1.35; }
+.etapes li::before { content: counter(e); flex: none; width: 28px; height: 28px; border-radius: 50%; background: #111a42; color: #ffd166; display: grid; place-items: center; font-weight: 800; }
+.billets { display: flex; gap: 8px; text-align: center; }
+.billets div { flex: 1; border-radius: 12px; padding: 10px 2px; font-weight: 900; font-size: .95rem; }
+.billets small { display: block; color: inherit; font-weight: 600; font-size: .72rem; }
+.billets div:nth-child(1) { background: linear-gradient(135deg, #ffe08a, #f0ac2c); color: #111a42; }
+.billets div:nth-child(2) { background: linear-gradient(135deg, #eef2fb, #b3bfda); color: #111a42; }
+.billets div:nth-child(3) { background: linear-gradient(135deg, #f8c4a0, #cf8254); color: #111a42; }
+.vote #contenu > h2 { margin: 26px 2px 10px; }
+.vote .plan { border: 0; border-radius: 20px; box-shadow: 0 4px 16px rgba(20,30,80,.1);
+  background: repeating-linear-gradient(0deg, transparent 0 29px, #eceaf6 29px 30px), repeating-linear-gradient(90deg, transparent 0 29px, #eceaf6 29px 30px), #fff; }
+.vote .plan button { border: 0; border-radius: 12px; background: #e6e9fb; box-shadow: 0 3px 0 #c3c8ea; }
+.vote .plan button.choisi { background: #ffd166; box-shadow: 0 3px 0 #d99a1d; }
+.vote .plan button.vu { background: #ff4d5e; box-shadow: 0 0 0 7px rgba(255,77,94,.25); animation: pulse 1.2s infinite; }
+.vote .stand { border: 2px solid transparent; border-radius: 20px; padding: 14px; box-shadow: 0 4px 16px rgba(20,30,80,.08); transition: transform .2s; }
+.vote .stand.choisi { transform: scale(1.02); }
+.vote .stand.r1 { border-color: #f0ac2c; background: #fff7e0; }
+.vote .stand.r2 { border-color: #9dabcc; background: #f0f3fb; }
+.vote .stand.r3 { border-color: #cf8254; background: #fdf0e7; }
+.vote .logo { width: 72px; height: 72px; border-radius: 18px; background: linear-gradient(135deg, #e6e9fb, #cdd3f6); font-size: 1.3rem; }
+.vote .btn { border-radius: 99px; padding: 10px 16px; font-weight: 700; margin-bottom: 4px; }
+.vote footer { border-radius: 22px 22px 0 0; background: rgba(17,26,66,.97); color: #fff; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
+.vote .places button { border: 2px dashed rgba(255,255,255,.35); border-radius: 12px; color: #fff; min-height: 46px; }
+.vote .places button.pris { border-style: solid; color: #111a42; font-weight: 700; }
+.vote .places button:nth-child(1).pris { background: #ffd166; border-color: #ffd166; }
+.vote .places button:nth-child(2).pris { background: #dde4f4; border-color: #dde4f4; }
+.vote .places button:nth-child(3).pris { background: #f4b183; border-color: #f4b183; }
+.vote #valider { background: linear-gradient(135deg, #ffe08a, #f0ac2c); color: #111a42; font-weight: 800; font-size: 1.05rem; padding: 13px; }
+.vote footer small { display: block; text-align: center; color: #b9c0e4; font-size: .72rem; }
+.vote #message { color: #ff9aa4; text-align: center; }
+.merci { background: #fff; border-radius: 22px; padding: 30px 20px; text-align: center; box-shadow: 0 10px 30px rgba(10,16,50,.25); }
+.merci .grand { font-size: 4rem; }
+.confetti { position: fixed; top: -2vh; width: 8px; height: 14px; animation: tombe 3.5s linear forwards; pointer-events: none; z-index: 5; }
+@keyframes tombe { to { transform: translateY(105vh) rotate(720deg); } }
+@keyframes pulse { 50% { transform: translate(-50%, -50%) scale(1.18); } }
+`;
+
+const ACCUEIL = `<section class="accueil">
+  <h2>Bienvenue, business angel ! 🚀</h2>
+  <p>Des équipes d'étudiants vous présentent leur projet. Faites le tour des stands, posez vos questions, puis investissez <b>100 000 HELMoney</b> (Ⓗ, une monnaie fictive) dans les 3 projets qui vous ont le plus convaincu. Les projets les mieux financés seront récompensés.</p>
+  <ol class="etapes">
+    <li>Découvrez les projets et repérez leur stand sur le plan.</li>
+    <li>Touchez « Investir » sur vos 3 favoris, en commençant par votre préféré.</li>
+    <li>Confirmez avec votre compte Google. Un seul vote, définitif !</li>
+  </ol>
+  <div class="billets"><div>60 000 Ⓗ<small>1er choix</small></div><div>30 000 Ⓗ<small>2e choix</small></div><div>10 000 Ⓗ<small>3e choix</small></div></div>
+</section>`;
+
 function preparerVote() {
-  $('contenu').innerHTML = '<h2>Plan des stands</h2><div class="plan" id="plan"></div><h2>Les projets</h2><div id="stands"></div>';
+  document.body.className = 'vote';
+  document.head.append(el('style', '', STYLE_VOTE));
+  $('contenu').innerHTML = ACCUEIL + '<h2>Plan des stands</h2><div class="plan" id="plan"></div><h2>Les projets</h2><div id="stands"></div>';
   const pied = el('footer');
   pied.innerHTML = '<div><div class="places" id="places"></div><div id="message" role="alert"></div>' +
     '<button class="btn" id="valider" type="button">Se connecter avec Google et investir</button>' +
