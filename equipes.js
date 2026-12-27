@@ -1,9 +1,35 @@
-// Une ligne par équipe. logo : par ex. 'logo-1.png' (fichier à côté de index.html). x et y : position sur le plan, en %.
-export const EQUIPES = Array.from({ length: 20 }, (_, i) => ({
-  id: String(i + 1),
-  nom: 'Équipe ' + (i + 1),
-  description: 'Description à venir',
-  logo: '',
-  x: 10 + (i % 5) * 20,
-  y: 15 + Math.floor(i / 5) * 22
-}));
+// Équipes FICTIVES pour les tests. id = numéro d'équipe sur le plan.
+export const EQUIPES = [
+  { id: '1', nom: "Gobéloop", logo: 'logo-1.svg',
+    description: "Des gobelets consignés et suivis par QR code pour les événements étudiants, à la place du jetable." },
+  { id: '2', nom: "Tandemly", logo: 'logo-2.svg',
+    description: "Une application qui met en binôme les étudiants pour réviser selon leurs cours et leurs horaires." },
+  { id: '3', nom: "Croc'Local", logo: 'logo-3.svg',
+    description: "Des en-cas sains préparés avec les invendus de producteurs de la région liégeoise." },
+  { id: '4', nom: "Pédalis", logo: 'logo-4.svg',
+    description: "Un atelier mobile qui répare les vélos directement sur les campus et dans les entreprises." },
+  { id: '5', nom: "Solésac", logo: 'logo-5.svg',
+    description: "Un sac à dos équipé d'un panneau solaire souple qui recharge le téléphone en marchant." },
+  { id: '6', nom: "Ressourcerie 2.0", logo: 'logo-6.svg',
+    description: "Une plateforme de seconde main pour le matériel scolaire et les syllabus entre étudiants." },
+  { id: '7', nom: "Mémoboost", logo: 'logo-7.svg',
+    description: "Des capsules audio de cinq minutes pour mémoriser ses cours dans le bus ou le train." },
+  { id: '8', nom: "Potaginou", logo: 'logo-8.svg',
+    description: "Un kit de potager d'intérieur pour kot, avec capteur d'humidité et conseils sur téléphone." },
+  { id: '9', nom: "Cyclotex", logo: 'logo-9.svg',
+    description: "Des accessoires de mode cousus à partir de vêtements de travail récupérés." },
+  { id: '10', nom: "Kotéquipe", logo: 'logo-10.svg',
+    description: "Un service qui simplifie la colocation : dépenses partagées, tâches et courses groupées." },
+  { id: '11', nom: "Aquasentinelle", logo: 'logo-11.svg',
+    description: "Un petit boîtier qui détecte les fuites d'eau et prévient avant que la facture grimpe." },
+  { id: '12', nom: "Senioclic", logo: 'logo-12.svg',
+    description: "Des ateliers à domicile où des étudiants aident les aînés à apprivoiser le numérique." },
+  { id: '13', nom: "Lumiplume", logo: 'logo-13.svg',
+    description: "Une lampe de bureau fabriquée à partir de matériaux recyclés et réparable à vie." },
+  { id: '14', nom: "Festizen", logo: 'logo-14.svg',
+    description: "Une organisation d'événements zéro déchet clés en main pour les cercles étudiants." },
+  { id: '15', nom: "Compta'Zen", logo: 'logo-15.svg',
+    description: "Un assistant qui aide les jeunes indépendants à classer leurs factures et suivre leur budget." },
+  { id: '16', nom: "Mobilio", logo: 'logo-16.svg',
+    description: "Du covoiturage de courte distance entre le campus, les gares et les lieux de stage." }
+];

@@ -58,7 +58,7 @@ function voirSurPlan(id) {
   afficher();
   $('plan').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
-// Plan de la salle : [x, y, largeur, hauteur] de chaque stand, repris du plan fourni
+// Plan de la salle : [x, y, largeur, hauteur] de chaque équipe, repris du plan fourni
 const PLAN = {
   1: [254,118,91,45], 2: [254,163,45,91], 3: [299,163,46,91], 4: [254,254,91,45],
   5: [403,120,91,45], 6: [403,165,46,91], 7: [449,165,45,91], 8: [403,256,91,45],
@@ -71,7 +71,7 @@ function dessinerPlan() {
     const [x, y, l, h] = PLAN[s.id];
     const rang = places.indexOf(s.id);
     const classe = vu === s.id ? 'vu' : rang >= 0 ? 'p' + (rang + 1) : '';
-    return `<g class="emplacement ${classe}" data-id="${s.id}" role="button" tabindex="0" aria-label="Stand ${s.id}">` +
+    return `<g class="emplacement ${classe}" data-id="${s.id}" role="button" tabindex="0" aria-label="Équipe ${s.id}">` +
       `<rect x="${x}" y="${y}" width="${l}" height="${h}" rx="5"/><text x="${x + l / 2}" y="${y + h / 2}">${s.id}</text></g>`;
   }).join('');
   $('plan').innerHTML = '<svg viewBox="66 40 534 582" xmlns="http://www.w3.org/2000/svg">' +
@@ -103,7 +103,7 @@ function afficher() {
       if (rang >= 0) { places[rang] = null; afficher(); } else choisir(s.id);
     });
     b.disabled = rang < 0 && !places.includes(null);
-    info.append(el('strong', '', 'Stand ' + s.id + ' · ' + s.nom), el('p', '', s.description),
+    info.append(el('strong', '', 'Équipe ' + s.id + ' · ' + s.nom), el('p', '', s.description),
       b);
     if (PLAN[s.id]) info.append(bouton('btn clair', '📍 Plan', () => voirSurPlan(s.id)));
     carte.append(logo(s), info);
@@ -210,9 +210,9 @@ body.vote { background: linear-gradient(#111a42, #1d2b63 260px, #f4f2fb 560px) n
 
 const ACCUEIL = `<section class="accueil">
   <h2>Bienvenue, business angel ! 🚀</h2>
-  <p>Des équipes d'étudiants vous présentent leur projet. Faites le tour des stands, posez vos questions, puis investissez <b>100 000 HELMoney</b> (Ⓗ, une monnaie fictive) dans les 3 projets qui vous ont le plus convaincu. Les projets les mieux financés seront récompensés.</p>
+  <p>Des équipes d'étudiants vous présentent leur projet. Allez à la rencontre des équipes, posez vos questions, puis investissez <b>100 000 HELMoney</b> (Ⓗ, une monnaie fictive) dans les 3 projets qui vous ont le plus convaincu. Les projets les mieux financés seront récompensés.</p>
   <ol class="etapes">
-    <li>Découvrez les projets et repérez leur stand sur le plan.</li>
+    <li>Découvrez les projets et repérez le numéro d’équipe sur le plan.</li>
     <li>Touchez « Investir » sur vos 3 favoris, en commençant par votre préféré.</li>
     <li>Confirmez avec votre compte Google. Un seul vote, définitif !</li>
   </ol>
@@ -222,7 +222,7 @@ const ACCUEIL = `<section class="accueil">
 function preparerVote() {
   document.body.className = 'vote';
   document.head.append(el('style', '', STYLE_VOTE));
-  $('contenu').innerHTML = ACCUEIL + '<h2>Plan des stands</h2><div class="plan" id="plan"></div><h2>Les projets</h2><div id="stands"></div>';
+  $('contenu').innerHTML = ACCUEIL + '<h2>Plan des équipes</h2><div class="plan" id="plan"></div><h2>Les équipes et leurs projets</h2><div id="stands"></div>';
   const pied = el('footer');
   pied.innerHTML = '<div><div class="places" id="places"></div><div id="message" role="alert"></div>' +
     '<button class="btn" id="valider" type="button">Se connecter avec Google et investir</button>' +
