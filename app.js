@@ -141,41 +141,155 @@ function preparerVote() {
 }
 
 // ----- Écran géant (réservé à l'organisateur) -----
+const STYLE = `
+body.direct { height: 100vh; overflow: hidden; color: #fff; display: flex; flex-direction: column;
+  background: radial-gradient(ellipse at 50% 0%, #2b3f86 0%, #121c45 45%, #070b1f 100%); }
+.direct header { background: none; border: 0; padding: 2.5vh 3vw 0; display: flex; justify-content: space-between; align-items: center; text-align: left; }
+.direct header h1 { font-size: clamp(1.1rem, 3.6vh, 2.6rem); }
+.direct #sous { font-weight: 800; letter-spacing: 2px; text-transform: uppercase; font-size: 2vh; padding: 1vh 2vh;
+  border: 1px solid rgba(255,255,255,.25); border-radius: 99px; white-space: nowrap; }
+.direct #sous.live::before { content: '●'; color: #ff4d5e; margin-right: 8px; animation: clignote 1.2s infinite; }
+.direct main { flex: 1; min-height: 0; max-width: none; width: 100%; margin: 0; padding: 0 3vw; }
+#scene { height: 100%; display: flex; flex-direction: column; }
+.stats { display: flex; justify-content: center; gap: 2vw; margin-top: 2vh; }
+.stat { min-width: 22vw; text-align: center; padding: 1.2vh 2vw; border-radius: 2vh; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
+.stat b { display: block; font-size: 4.6vh; color: #ffd166; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 1.7vh; text-transform: uppercase; letter-spacing: 2px; opacity: .7; }
+.arene { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-end; gap: 1.5vw; }
+.colonne { width: 24vw; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.medaillon { position: relative; border-radius: 50%; padding: .7vh; background: var(--teinte); box-shadow: 0 0 5vh var(--halo); }
+.medaillon .logo { width: 13vh; height: 13vh; border-radius: 50%; font-size: 4vh; background: #fff; }
+.c1 .medaillon .logo { width: 17vh; height: 17vh; font-size: 5.5vh; }
+.couronne { position: absolute; top: -5.5vh; left: 50%; transform: translateX(-50%); font-size: 5vh; animation: flotte 2.5s ease-in-out infinite; }
+.nom { font-size: 3.2vh; font-weight: 800; margin: 1.2vh 0; line-height: 1.15; max-width: 100%; }
+.bloc { width: 100%; border-radius: 2.5vh 2.5vh 0 0; background: linear-gradient(var(--teinte), var(--ombre)); color: #101736;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; transition: height .8s; position: relative; overflow: hidden; }
+.bloc::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,.45) 50%, transparent 60%);
+  transform: translateX(-100%); animation: reflet 5s infinite; }
+.rang { font-size: 6.5vh; font-weight: 900; line-height: 1; }
+.somme { font-size: 3.4vh; font-weight: 800; font-variant-numeric: tabular-nums; }
+.bloc small { color: #101736; opacity: .7; font-size: 1.7vh; }
+.c1 { --teinte: #ffd166; --ombre: #e59a1f; --halo: rgba(255,209,102,.65); } .c1 .bloc { height: 27vh; }
+.c2 { --teinte: #e4eaf6; --ombre: #8e9cbc; --halo: rgba(200,215,255,.35); } .c2 .bloc { height: 21vh; }
+.c3 { --teinte: #f4b183; --ombre: #b4673b; --halo: rgba(244,160,110,.35); } .c3 .bloc { height: 17vh; }
+.nouveau { animation: entree .9s cubic-bezier(.2,1.6,.4,1); }
+.bas { display: flex; align-items: center; gap: 2vw; border-top: 3px solid #ffd166; padding: 1.5vh 0; }
+.ruban { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 2.4vh; }
+.ruban div { display: inline-block; padding-left: 100%; animation: defile 60s linear infinite; }
+.ruban span { margin-right: 4vw; } .ruban b { color: #ffd166; }
+.qr { display: flex; align-items: center; gap: 1vw; font-weight: 800; font-size: 2.2vh; text-align: right; }
+.qr-code { background: #fff; padding: .8vh; border-radius: 1vh; }
+.qr-code img, .qr-code canvas { width: 13vh !important; height: 13vh !important; }
+#commandes { position: fixed; top: 0; left: 50%; transform: translateX(-50%); padding: 6px; opacity: 0; transition: opacity .3s; z-index: 3; white-space: nowrap; }
+#commandes:hover, #commandes:focus-within { opacity: 1; }
+.confetti { position: fixed; top: -2vh; width: 1vh; height: 1.8vh; animation: tombe 3.5s linear forwards; pointer-events: none; }
+@keyframes clignote { 50% { opacity: .2; } }
+@keyframes flotte { 50% { margin-top: -1vh; } }
+@keyframes reflet { 40%, 100% { transform: translateX(100%); } }
+@keyframes entree { from { opacity: 0; transform: translateY(8vh) scale(.8); } }
+@keyframes defile { to { transform: translateX(-100%); } }
+@keyframes tombe { to { transform: translateY(105vh) rotate(720deg); } }
+`;
+let anciens = [], meneur = null;
+
+function compter(element, fin, format) { // le chiffre grimpe au lieu de sauter
+  const debut = element.valeur || 0, depart = performance.now();
+  element.valeur = fin;
+  const pas = maintenant => {
+    if (element.valeur !== fin) return;
+    const p = Math.min(1, (maintenant - depart) / 900);
+    element.textContent = format(Math.round(debut + (fin - debut) * (1 - (1 - p) ** 3)));
+    if (p < 1) requestAnimationFrame(pas);
+  };
+  element.textContent = format(debut);
+  requestAnimationFrame(pas);
+}
+
+function confettis() {
+  for (let i = 0; i < 90; i++) {
+    const c = el('i', 'confetti');
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = ['#ffd166', '#ff4d5e', '#4cc9f0', '#80ed99', '#fff'][i % 5];
+    c.style.animationDelay = Math.random() * 1.2 + 's';
+    document.body.append(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+}
+
+function construire() {
+  const scene = el('div');
+  scene.id = 'scene';
+  scene.innerHTML = '<div class="stats"><div class="stat"><b id="angels">0</b><span>business angels</span></div>' +
+    '<div class="stat"><b id="total">0 Ⓗ</b><span>HELMoney investis</span></div></div>' +
+    '<div class="arene" id="arene"></div>' +
+    '<div class="bas"><div class="ruban"><div id="ruban"></div></div>' +
+    '<div class="qr">Scannez<br>et investissez !<div class="qr-code" id="qr"></div></div></div>';
+  $('contenu').replaceChildren(scene);
+  anciens = [];
+  const script = el('script');
+  script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  script.onload = () => new QRCode($('qr'), { text: location.href.split('#')[0], width: 256, height: 256 });
+  document.head.append(script);
+}
+
 function dessiner(c) {
+  const nouvelle = !$('scene');
+  if (nouvelle) construire();
   const rangs = c.rangs.filter(r => stand(r.id));
-  const max = Math.max(1, ...rangs.map(r => r.total));
-  $('sous').textContent = 'Les investissements en direct';
-  const podium = el('div', 'podium');
-  [1, 0, 2].forEach(i => {
-    const r = rangs[i];
-    if (!r || !r.total) return;
-    const s = stand(r.id);
-    const marche = el('div', 'marche r' + (i + 1));
-    const socle = el('div', 'socle');
-    socle.append(el('div', '', String(i + 1)), el('div', '', argent(r.total)), el('small', '', r.nb + ' investisseur(s)'));
-    marche.append(logo(s), el('h2', '', s.nom), socle);
-    podium.append(marche);
+  compter($('angels'), c.votants, n => n.toLocaleString('fr-BE'));
+  compter($('total'), rangs.reduce((a, r) => a + r.total, 0), argent);
+
+  [1, 0, 2].forEach(i => { // ordre à l'écran : 2e, 1er, 3e
+    const r = rangs[i] && rangs[i].total ? rangs[i] : null;
+    let col = $('col' + i);
+    if (!col) {
+      col = el('div');
+      col.id = 'col' + i;
+      $('arene').append(col);
+    }
+    const id = r ? r.id : '';
+    if (col.equipe !== id) {
+      col.equipe = id;
+      col.className = 'colonne c' + (i + 1);
+      const s = r && stand(id);
+      const medaillon = el('div', 'medaillon');
+      medaillon.append(s ? logo(s) : el('div', 'logo', '?'));
+      if (!i) medaillon.append(el('span', 'couronne', '👑'));
+      const bloc = el('div', 'bloc');
+      bloc.append(el('div', 'rang', String(i + 1)), el('div', 'somme', ''), el('small', '', ''));
+      col.replaceChildren(medaillon, el('div', 'nom', s ? s.nom : 'À qui la place ?'), bloc);
+      void col.offsetWidth; // relance l'animation d'entrée
+      col.classList.add('nouveau');
+    }
+    compter(col.querySelector('.somme'), r ? r.total : 0, argent);
+    col.querySelector('small').textContent = r ? r.nb + (r.nb > 1 ? ' investisseurs' : ' investisseur') : 'En attente';
   });
-  const total = rangs.reduce((a, r) => a + r.total, 0);
-  $('contenu').replaceChildren(
-    el('div', 'chiffres', c.votants + ' business angels · ' + argent(total) + ' investis'),
-    c.votants ? podium : el('h2', '', 'En attente des premiers investisseurs…'),
-    ...rangs.map(r => {
-      const ligne = el('div', 'barre');
-      const jauge = el('div');
-      const i = el('i');
-      i.style.width = (100 * r.total / max) + '%';
-      jauge.append(i);
-      ligne.append(el('span', '', stand(r.id).nom), jauge, el('span', '', argent(r.total)));
-      return ligne;
+
+  const suite = rangs.slice(3);
+  const cle = JSON.stringify(suite);
+  if (anciens !== cle) { // ne pas relancer le défilement inutilement
+    anciens = cle;
+    $('ruban').replaceChildren(...suite.map((r, i) => {
+      const e = el('span', '', (i + 4) + '. ' + stand(r.id).nom + '  ');
+      e.append(el('b', '', argent(r.total)));
+      return e;
     }));
+  }
+  const premier = rangs[0]?.total ? rangs[0].id : null;
+  if (!nouvelle && premier && premier !== meneur) confettis(); // nouveau leader
+  meneur = premier;
 }
 
 function preparerEcran() {
   document.body.className = 'direct';
+  document.head.append(el('style', '', STYLE));
+  onSnapshot(etat, d => {
+    const actif = d.data()?.ouvert === true;
+    $('sous').textContent = actif ? 'En direct' : 'Vote fermé';
+    $('sous').className = actif ? 'live' : '';
+  });
   let arrets = [];
   const connexion = (texte = '') => {
-    $('sous').textContent = 'Écran de l’organisateur';
     $('contenu').replaceChildren(el('p', 'chiffres', texte),
       bouton('btn clair gros', 'Connexion organisateur', () => signInWithPopup(auth, google)
         .catch(e => connexion('Connexion impossible : ' + e.code))));
@@ -206,7 +320,7 @@ function commandes() {
     ouvert = d.data()?.ouvert === true;
     basculer.textContent = ouvert ? 'Fermer le vote' : 'Ouvrir le vote';
   });
-  zone.append(basculer, bouton('btn clair', 'Effacer les votes de test', async () => {
+  zone.append(bouton('btn clair', 'Plein écran', () => document.documentElement.requestFullscreen()), basculer, bouton('btn clair', 'Effacer les votes de test', async () => {
     if (prompt('Tapez EFFACER pour supprimer tous les votes') !== 'EFFACER') return;
     const liste = await getDocs(collection(base, 'votes'));
     await Promise.all(liste.docs.map(v => deleteDoc(v.ref)));
