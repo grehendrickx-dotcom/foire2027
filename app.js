@@ -177,7 +177,8 @@ function preparerEcran() {
   const connexion = (texte = '') => {
     $('sous').textContent = 'Écran de l’organisateur';
     $('contenu').replaceChildren(el('p', 'chiffres', texte),
-      bouton('btn clair gros', 'Connexion organisateur', () => signInWithPopup(auth, google)));
+      bouton('btn clair gros', 'Connexion organisateur', () => signInWithPopup(auth, google)
+        .catch(e => connexion('Connexion impossible : ' + e.code))));
   };
   onAuthStateChanged(auth, user => {
     arrets.forEach(a => a());
@@ -193,7 +194,7 @@ function preparerEcran() {
       dessiner({ votants: liste.size,
         rangs: Object.values(totaux).sort((a, b) => b.total - a.total || b.nb - a.nb || a.id - b.id) });
       if (!$('commandes')) commandes();
-    }, () => signOut(auth).then(() => connexion('Ce compte n’est pas celui de l’organisateur.'))));
+    }, e => signOut(auth).then(() => connexion('Accès refusé à ' + user.email + ' (' + e.code + ')'))));
   });
 }
 
