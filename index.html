@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foire entrepreneuriale HELMo Sainte-Marie</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, Arial, sans-serif; background: #f6f4ee; color: #14213d; }
+  body.direct { background: #0d1630; color: #fff; }
+  header { background: #14213d; color: #fff; padding: 18px 16px; text-align: center; border-bottom: 4px solid #e9b44c; }
+  h1 { margin: 0 0 4px; font-size: 1.35rem; }
+  main { max-width: 640px; margin: auto; padding: 14px 14px 250px; }
+  .direct main { max-width: 1100px; padding-bottom: 20px; }
+  h2 { font-size: 1.1rem; margin: 18px 0 8px; }
+  .plan { position: relative; height: 300px; background: #fff; border: 2px solid #14213d; border-radius: 12px; }
+  .plan button { position: absolute; transform: translate(-50%, -50%); width: 38px; height: 38px; border-radius: 8px;
+                 border: 2px solid #14213d; background: #fff; font-weight: bold; color: #14213d; }
+  .plan button.choisi { background: #e9b44c; }
+  .plan button.vu { background: #d7263d; color: #fff; border-color: #d7263d; }
+  .entree { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-size: .75rem; font-weight: bold; }
+  .stand { display: flex; gap: 12px; background: #fff; border: 2px solid #e4dfd0; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .stand.choisi { border-color: #e9b44c; background: #fff8e8; }
+  .logo { flex: none; width: 64px; height: 64px; border-radius: 10px; background: #e8ebf3; color: #14213d;
+          display: flex; align-items: center; justify-content: center; font-weight: bold; overflow: hidden; }
+  .logo img { width: 100%; height: 100%; object-fit: contain; }
+  .info { flex: 1; }
+  .info p { margin: 4px 0 8px; font-size: .9rem; color: #4d5670; }
+  .btn { border: 0; border-radius: 8px; padding: 9px 12px; background: #14213d; color: #fff; font-size: .95rem; cursor: pointer; margin-right: 6px; }
+  .btn.clair { background: #e8ebf3; color: #14213d; }
+  .btn:disabled { opacity: .35; }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; padding: 10px; box-shadow: 0 -2px 12px rgba(0,0,0,.15); }
+  footer > div { max-width: 620px; margin: auto; }
+  .places { display: flex; gap: 6px; margin-bottom: 8px; }
+  .places button { flex: 1; min-width: 0; border: 2px dashed #b9b29c; border-radius: 8px; background: none; padding: 5px; font-size: .8rem; color: #14213d; }
+  footer input { width: 100%; padding: 10px; font-size: 1rem; border: 2px solid #c9cce0; border-radius: 8px; margin-bottom: 6px; }
+  footer .btn { width: 100%; }
+  small { color: #6b7189; }
+  #message { color: #b3261e; font-weight: bold; }
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 14px; margin: 24px 0; }
+  .marche { flex: 1; max-width: 300px; text-align: center; }
+  .marche .logo { width: 90px; height: 90px; margin: 0 auto 8px; font-size: 1.4rem; }
+  .socle { border-radius: 14px 14px 0 0; padding: 14px 8px; color: #14213d; font-weight: bold; }
+  .r1 .socle { height: 210px; background: #f2c14e; }
+  .r2 .socle { height: 165px; background: #cfd6e4; }
+  .r3 .socle { height: 130px; background: #e0a071; }
+  .socle div:first-child { font-size: 2.4rem; }
+  .barre { display: grid; grid-template-columns: minmax(100px, 220px) 1fr 100px; gap: 10px; align-items: center; margin: 5px 0; font-size: .9rem; }
+  .barre i { display: block; height: 14px; border-radius: 7px; background: #e9b44c; transition: width .8s; }
+  .chiffres { text-align: center; font-size: 1.2rem; color: #f2c14e; }
+  .gros { display: block; margin: 16px auto; padding: 14px 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Foire entrepreneuriale HELMo Sainte-Marie</h1>
+  <div id="sous">Chargement…</div>
+</header>
+<main id="contenu"></main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
