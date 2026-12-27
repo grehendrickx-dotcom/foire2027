@@ -58,20 +58,42 @@ function voirSurPlan(id) {
   afficher();
   $('plan').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
-function afficher() {
-  const plan = $('plan');
-  plan.replaceChildren(el('span', 'entree', '▲ ENTRÉE'));
-  donnees.stands.forEach(s => {
-    const b = bouton(vu === s.id ? 'vu' : places.includes(s.id) ? 'choisi' : '', s.id, () => {
-      vu = s.id;
+// Plan de la salle : [x, y, largeur, hauteur] de chaque stand, repris du plan fourni
+const PLAN = {
+  1: [254,118,91,45], 2: [254,163,45,91], 3: [299,163,46,91], 4: [254,254,91,45],
+  5: [403,120,91,45], 6: [403,165,46,91], 7: [449,165,45,91], 8: [403,256,91,45],
+  9: [254,360,91,46], 10: [254,406,45,91], 11: [299,406,46,91], 12: [254,497,91,45],
+  13: [403,361,91,45], 14: [403,406,45,91], 15: [448,406,46,91], 16: [403,497,91,45]
+};
+
+function dessinerPlan() {
+  const stands = donnees.stands.filter(s => PLAN[s.id]).map(s => {
+    const [x, y, l, h] = PLAN[s.id];
+    const rang = places.indexOf(s.id);
+    const classe = vu === s.id ? 'vu' : rang >= 0 ? 'p' + (rang + 1) : '';
+    return `<g class="emplacement ${classe}" data-id="${s.id}" role="button" tabindex="0" aria-label="Stand ${s.id}">` +
+      `<rect x="${x}" y="${y}" width="${l}" height="${h}" rx="5"/><text x="${x + l / 2}" y="${y + h / 2}">${s.id}</text></g>`;
+  }).join('');
+  $('plan').innerHTML = '<svg viewBox="66 40 534 582" xmlns="http://www.w3.org/2000/svg">' +
+    '<path class="salle" d="M100 55H560L556 607H143L135 490H190V436H128Z"/>' +
+    '<path class="cloison" d="M180 151L193 386"/>' +
+    '<path class="porte" d="M103 82L73 85A30 30 0 0 0 105 108M558 163H534A26 26 0 0 0 558 186A26 26 0 0 0 534 207H558' +
+    'M558 352A28 28 0 0 1 586 378H558M556 523A27 22 0 0 1 581 545A27 22 0 0 1 556 566M125 395L156 392A28 28 0 0 1 128 421' +
+    'M135 499L165 497A28 28 0 0 1 138 525"/>' +
+    '<circle class="porte" cx="101" cy="410" r="13"/><circle class="porte" cx="112" cy="515" r="13"/>' +
+    stands + '</svg>';
+  $('plan').querySelectorAll('.emplacement').forEach(g => {
+    g.onclick = g.onkeydown = e => {
+      if (e.type === 'keydown' && e.key !== 'Enter') return;
+      vu = g.dataset.id;
       afficher();
-      $('s' + s.id).scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-    b.style.left = s.x + '%';
-    b.style.top = s.y + '%';
-    b.title = s.nom;
-    plan.append(b);
+      $('s' + vu).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
   });
+}
+
+function afficher() {
+  dessinerPlan();
   $('stands').replaceChildren(...donnees.stands.map(s => {
     const rang = places.indexOf(s.id);
     const carte = el('div', 'stand' + (rang >= 0 ? ' choisi r' + (rang + 1) : ''));
@@ -82,7 +104,8 @@ function afficher() {
     });
     b.disabled = rang < 0 && !places.includes(null);
     info.append(el('strong', '', 'Stand ' + s.id + ' · ' + s.nom), el('p', '', s.description),
-      b, bouton('btn clair', '📍 Plan', () => voirSurPlan(s.id)));
+      b);
+    if (PLAN[s.id]) info.append(bouton('btn clair', '📍 Plan', () => voirSurPlan(s.id)));
     carte.append(logo(s), info);
     return carte;
   }));
@@ -128,6 +151,17 @@ async function valider() {
 }
 
 const STYLE_VOTE = `
+.vote .plan { height: auto !important; padding: 6px; background: #fff !important; }
+.plan svg { display: block; width: 100%; }
+.plan .salle { fill: #fcf8e3; stroke: #a9a9b3; stroke-width: 8; }
+.plan .cloison { stroke: #a9a9b3; stroke-width: 9; }
+.plan .porte { fill: none; stroke: #a9a9b3; stroke-width: 2; }
+.emplacement { cursor: pointer; }
+.emplacement rect { fill: #fff; stroke: #525a80; stroke-width: 1.5; }
+.emplacement text { font-size: 25px; font-weight: 700; fill: #111a42; text-anchor: middle; dominant-baseline: central; }
+.emplacement.p1 rect { fill: #ffd166; } .emplacement.p2 rect { fill: #cbd5ee; } .emplacement.p3 rect { fill: #f4b183; }
+.emplacement.vu rect { fill: #ff4d5e; animation: eclat 1s infinite; } .emplacement.vu text { fill: #fff; }
+@keyframes eclat { 50% { opacity: .55; } }
 body.vote { background: linear-gradient(#111a42, #1d2b63 260px, #f4f2fb 560px) no-repeat #f4f2fb; }
 .vote header { background: none; border: 0; padding: 26px 16px 8px; }
 .vote header h1 { font-size: 1.55rem; line-height: 1.2; }
